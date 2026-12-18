@@ -134,7 +134,7 @@ def para_largo(df: pd.DataFrame) -> pd.DataFrame:
     # Garante que pesopercapita seja a última coluna, evitando divisão por zero
     if COL_PESO in resultado.columns and COL_CABECAS in resultado.columns:
         divisor = resultado[COL_CABECAS].replace(0, np.nan)
-        resultado["pesopercapita"] = resultado[COL_PESO] / divisor
+        resultado["pesopercapita"] = (resultado[COL_PESO] / divisor).round(4)
 
     return resultado
 
@@ -142,8 +142,9 @@ def para_largo(df: pd.DataFrame) -> pd.DataFrame:
 def salvar(df: pd.DataFrame) -> None:
     SAIDA.mkdir(exist_ok=True)
     base = SAIDA / NOME
-    df.to_csv(f"{base}.csv", index=False, sep=";", encoding="utf-8-sig")
-    df.to_csv(f"{base}.tsv", index=False, sep="\t", encoding="utf-8")
+    # CSV e TSV com vírgula decimal para o Excel PT-BR não estourar "E+16"
+    df.to_csv(f"{base}.csv", index=False, sep=";", decimal=",", encoding="utf-8-sig")
+    df.to_csv(f"{base}.tsv", index=False, sep="\t", decimal=",", encoding="utf-8")
     df.to_json(f"{base}.json", orient="records", force_ascii=False, indent=2, date_format="iso")
     df.to_excel(f"{base}.xlsx", index=False)
 
